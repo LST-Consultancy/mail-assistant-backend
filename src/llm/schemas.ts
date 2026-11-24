@@ -49,7 +49,12 @@ export const ReplyRequest = z.object({
   settings: SettingsSchema,
 });
 
-export const BatchRequest = z.object({ threads: z.array(EmailSchema).min(1).max(10), settings: SettingsSchema });
+export const BatchRequest = z.object({
+  threads: z.array(EmailSchema).min(1).max(10),
+  settings: SettingsSchema,
+  /** "followup" = the threads are the user's own sent emails still awaiting an answer. */
+  mode: z.enum(["inbox", "followup"]).default("inbox"),
+});
 
 export const OverviewRequest = z.object({
   items: z
@@ -61,6 +66,7 @@ export const OverviewRequest = z.object({
         priority: str(16),
         category: str(32),
         needsReply: z.boolean().optional(),
+        followUp: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -90,6 +96,7 @@ export const CATEGORIES = [
   "newsletter_or_promo",
   "notification",
   "personal",
+  "spam",
   "other",
 ] as const;
 const priority = z.enum(["high", "medium", "low"]);

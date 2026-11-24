@@ -44,8 +44,8 @@ api.post("/compose", async (req, res) => {
 
 /** Each thread is its own AI call, so one failure never sinks the batch. */
 api.post("/digest/analyze-batch", async (req, res) => {
-  const { threads, settings } = BatchRequest.parse(req.body);
-  const system = digestSystem(settings);
+  const { threads, settings, mode } = BatchRequest.parse(req.body);
+  const system = digestSystem(settings, mode);
   const results = await mapLimit(threads, config.llmConcurrency, async (t) => {
     try {
       const { data, tokens } = await structured(DigestItemSchema, system, digestUser(t), 4000);
@@ -63,7 +63,7 @@ api.post("/digest/overview", async (req, res) => {
   const list = items
     .map(
       (i) =>
-        `- [${i.priority}/${i.category}${i.needsReply ? "/needs reply" : ""}] ${i.from} - "${i.subject}": ${i.summary}`,
+        `- [${i.priority}/${i.category}${i.followUp ? "/awaiting answer" : i.needsReply ? "/needs reply" : ""}] ${i.from} - "${i.subject}": ${i.summary}`,
     )
     .join("\n");
   const { text: markdown, tokens } = await text(overviewSystem, `<email>\nTriaged items:\n${list}\n</email>`);
