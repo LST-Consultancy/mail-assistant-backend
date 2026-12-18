@@ -1,16 +1,15 @@
 import { Router } from "express";
 import { config } from "../config.js";
-import { friendlyError, streamText, structured, text } from "../llm/client.js";
+import { friendlyError, streamText, structured } from "../llm/client.js";
 import {
   AnalysisSchema,
   AnalyzeEmailRequest,
   BatchRequest,
   ComposeRequest,
   DigestItemSchema,
-  OverviewRequest,
   ReplyRequest,
 } from "../llm/schemas.js";
-import { analyzeSystem, analyzeUser, digestSystem, digestUser, overviewSystem } from "../prompts/analyze.js";
+import { analyzeSystem, analyzeUser, digestSystem, digestUser } from "../prompts/analyze.js";
 import { composeSystem, composeUser, replySystem, replyUser } from "../prompts/reply.js";
 import { sse } from "./sse.js";
 
@@ -56,19 +55,6 @@ api.post("/digest/analyze-batch", async (req, res) => {
     }
   });
   res.json(results);
-});
-
-api.post("/digest/overview", async (req, res) => {
-  const { items } = OverviewRequest.parse(req.body);
-  const list = items
-    .map(
-      (i) =>
-        `- [${i.priority}/${i.category}${i.followUp ? "/awaiting answer" : i.needsReply ? "/needs reply" : ""}] ${i.from} - "${i.subject}": ${i.summary}`,
-    )
-    .join("\n");
-  const { text: markdown, tokens } = await text(overviewSystem, `<email>\nTriaged items:\n${list}\n</email>`);
-  res.locals.tokens = tokens;
-  res.json({ markdown });
 });
 
 export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {

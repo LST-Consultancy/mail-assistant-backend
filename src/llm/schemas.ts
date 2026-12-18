@@ -56,23 +56,6 @@ export const BatchRequest = z.object({
   mode: z.enum(["inbox", "followup"]).default("inbox"),
 });
 
-export const OverviewRequest = z.object({
-  items: z
-    .array(
-      z.object({
-        subject: str(500),
-        from: str(400),
-        summary: str(1500),
-        priority: str(16),
-        category: str(32),
-        needsReply: z.boolean().optional(),
-        followUp: z.boolean().optional(),
-      }),
-    )
-    .min(1)
-    .max(500),
-});
-
 export const ComposeRequest = z.object({
   mode: z.enum(["draft", "improve"]),
   text: z
@@ -115,5 +98,5 @@ export const DigestItemSchema = z.object({
   category: z.enum(CATEGORIES),
   priority,
   needsReply: z.boolean(),
-  replyDraft: z.string().describe("Empty string when needsReply is false"),
+  replyDraft: z.string().describe("Empty string only for spam, newsletters and automated notifications"),
 });

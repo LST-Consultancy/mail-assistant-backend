@@ -40,7 +40,7 @@ The add-in (SPA) and this API share one app registration. Set it up once; the ad
    - `brk-multihub://localhost:3000`: NAA broker, dev
    - `https://localhost:3000/dialog.html`: Office dialog fallback, dev
    - For production, add the same two URIs with your add-in domain, for example `brk-multihub://addin.example.com` and `https://addin.example.com/dialog.html`. NAA URIs take the origin only, no path.
-3. In **API permissions → Microsoft Graph → Delegated**, add `User.Read` and `Mail.ReadWrite`. `Mail.ReadWrite` is needed for `createReply` drafts. Optionally, grant admin consent for your tenant.
+3. In **API permissions → Microsoft Graph → Delegated**, add `User.Read`, `Mail.ReadWrite` and `Mail.Send`. `Mail.ReadWrite` is needed for `createReply` drafts, `Mail.Send` for the digest's Send button. Optionally, grant admin consent for your tenant.
 4. In **Expose an API**:
    - Set the Application ID URI to `api://<client-id>`.
    - Add the scope `access_as_user`, consentable by admins and users.

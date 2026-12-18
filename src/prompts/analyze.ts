@@ -14,6 +14,7 @@ export function analyzeUser(email: Email, thread?: Email[]): string {
   return formatConversation(email, thread);
 }
 
+const SUMMARY_RULE = "at most 3 short sentences (it must fit in 4-5 lines): where the conversation stands and what is open.";
 const NOISE_RULE = `Spam, phishing, scams and unsolicited promos are category "spam"; OTP/verification/login codes and other automated alerts are "notification". Both are low priority and never need a reply.`;
 
 export const digestSystem = (s: Settings, mode: "inbox" | "followup" = "inbox") =>
@@ -21,31 +22,20 @@ export const digestSystem = (s: Settings, mode: "inbox" | "followup" = "inbox") 
     ? `${SAFETY}
 
 Task: the email below was SENT BY THE USER and nobody has answered it yet. Decide whether the user should follow up.
-- summary: 1-2 sentences on what the user asked or sent, and to whom.
+- summary: ${SUMMARY_RULE} Cover what the user asked or sent, and to whom.
 - category and priority (high = the user is blocked or a deadline is close).
 - needsReply: true only if the user's email asked a question or requested something and is still waiting on an answer. False for thank-yous, FYIs, and anything that needs no answer.
-- replyDraft: if needsReply, a short polite follow-up nudge from the user to the recipients (no subject line). ${languageRule(s)} ${signatureRule(s)} Otherwise "".`
+- replyDraft: always write one (no subject line): a short polite follow-up nudge from the user to the recipients if needsReply, otherwise a brief friendly check-in. ${languageRule(s)} ${signatureRule(s)}`
     : `${SAFETY}
 
 Task: triage one email thread from the user's inbox.
-- summary: 1-2 sentences.
+- summary: ${SUMMARY_RULE}
 - category and priority (high = someone is waiting on the user or there is a deadline; low = newsletters, promos, automated notifications).
 - ${NOISE_RULE}
 - needsReply: true only if a human expects an answer from the user.
-- replyDraft: if needsReply, a short ready-to-edit reply body (no subject line). ${languageRule(s)} ${signatureRule(s)} Otherwise "".`;
+- replyDraft: a short ready-to-edit reply body (no subject line), even when needsReply is false (then a brief acknowledgement). ${languageRule(s)} ${signatureRule(s)} Use "" only for spam, newsletters, promos and automated notifications.`;
 
 export function digestUser(email: Email): string {
   return formatEmail(email);
 }
 
-export const overviewSystem = `${SAFETY}
-
-Task: write an executive overview of the user's inbox from the triaged items below (each is an AI summary of one thread). Markdown, under 250 words, with these sections:
-## Key themes
-## Waiting on you
-(who is waiting and for what; most urgent first)
-## Waiting on others
-(items marked "awaiting answer": emails the user sent that still need a follow-up)
-## Time-sensitive
-(deadlines and dates mentioned)
-Skip a section's bullets with "None." if empty. Do not list newsletters or notifications individually.`;
